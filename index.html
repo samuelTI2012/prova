@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monte sua prova</title>
+<meta name="claude:search" content="Site de provas em português com doze matérias escolares. A pessoa escolhe uma ou várias matérias, responde questões de múltipla escolha e vê a nota e o gabarito. Visual de folha de respostas. Também serve como simulado ou quiz.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f4f6;--card:#fff;--ink:#111827;--pen:#2447c6;--line:#d1d5db;--ok:#13713f;--no:#b42318;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111318;--card:#1d2027;--ink:#eceef2;--pen:#8fa8ff;--line:#3a404c;--ok:#63d39a;--no:#ff948a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111318;--card:#1d2027;--ink:#eceef2;--pen:#8fa8ff;--line:#3a404c;--ok:#63d39a;--no:#ff948a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:42rem;margin:auto;padding:1.5rem 1rem 3rem}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1}
+h1{font-size:2.6rem;margin:.5rem 0}
+h2{color:var(--pen);margin:2rem 0 .5rem}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem}
+label{display:flex;gap:.7rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:.4rem;padding:.7rem;cursor:pointer}
+input{appearance:none;flex:none;width:1.2rem;height:1.2rem;margin:0;border:2px solid var(--pen);border-radius:50%}
+input:checked{background:var(--pen);box-shadow:inset 0 0 0 3px var(--card)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+fieldset{border:0;border-top:1px solid var(--line);padding:1rem 0;margin:0}
+legend{font-weight:700;padding:0;float:left;width:100%;margin-bottom:.6rem}
+fieldset label{clear:both;margin-bottom:.4rem}
+button{font:700 1rem inherit;font-family:inherit;padding:.8rem 1.2rem;border-radius:.4rem;border:2px solid var(--pen);background:var(--pen);color:var(--card);cursor:pointer;margin:1rem .5rem 0 0}
+button.leve{background:transparent;color:var(--pen)}
+.certa{border:2px solid var(--ok)}.errada{border:2px solid var(--no)}
+.certa::after{content:"Correta";margin-left:auto;color:var(--ok);font-weight:700}
+.errada::after{content:"Sua resposta";margin-left:auto;color:var(--no);font-weight:700}
+#aviso{min-height:1.5em;color:var(--no)}
+#placar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem;background:var(--card);border:2px solid var(--pen);border-radius:.6rem;padding:.6rem .8rem;font-weight:700}
+progress{width:100%;accent-color:var(--pen)}
+button:disabled{opacity:.45;cursor:default}
+.msg{white-space:pre-wrap}a{color:var(--pen)}
+#av{position:absolute;top:calc(env(safe-area-inset-top,0px) + .6rem);right:.8rem;z-index:4;width:3rem;height:3rem;margin:0;padding:0;border-radius:50%;overflow:hidden;font-size:1.3rem}
+#av img{width:100%;height:100%;object-fit:cover;display:block}
+#perfil{position:absolute;top:calc(env(safe-area-inset-top,0px) + 4rem);right:.8rem;z-index:3;width:min(22rem,calc(100% - 1.6rem));max-height:75vh;overflow:auto;background:var(--card);border:2px solid var(--pen);border-radius:.8rem;padding:0 1rem 1rem}
+#perfil[hidden]{display:none}
+#pn,#pi{max-width:100%}
+main{padding-top:4rem}
+p:has(#qtd){display:flex;flex-wrap:wrap;gap:.5rem}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// Cada questão: [pergunta, resposta certa, errada, errada, errada]
+const P={
+"Português":[["Qual é o plural de “cidadão”?","cidadãos","cidadões","cidadães","cidadans"],["Em “Os alunos estudaram muito”, qual é o sujeito?","Os alunos","estudaram","muito","estudaram muito"],["“Ela é forte como um touro” é um exemplo de:","comparação","metáfora","ironia","eufemismo"],["Quem escreveu “Dom Casmurro”?","Machado de Assis","José de Alencar","Clarice Lispector","Jorge Amado"]],
+"Matemática":[["Quanto é 15% de 200?","30","15","35","20"],["Se 2x + 6 = 14, então x é:","4","10","8","3"],["Qual é a área de um triângulo de base 10 e altura 6?","30","60","16","36"],["Quanto é 2 + 3 × 4?","14","20","24","9"]],
+"História":[["Em que ano o Brasil declarou a Independência?","1822","1500","1889","1888"],["Qual lei aboliu a escravidão no Brasil?","Lei Áurea","Lei do Ventre Livre","Lei Eusébio de Queirós","Lei dos Sexagenários"],["A Revolução Francesa começou em:","1789","1914","1492","1776"],["Quem proclamou a República no Brasil?","Deodoro da Fonseca","Dom Pedro II","Getúlio Vargas","Tiradentes"]],
+"Geografia":[["Qual é o maior bioma brasileiro?","Amazônia","Cerrado","Caatinga","Pantanal"],["Qual é a capital da Austrália?","Camberra","Sydney","Melbourne","Perth"],["A linha que divide a Terra em hemisférios Norte e Sul é:","Equador","Meridiano de Greenwich","Trópico de Câncer","Trópico de Capricórnio"],["Qual é o maior oceano?","Pacífico","Atlântico","Índico","Ártico"]],
+"Biologia":[["Qual organela faz a respiração celular?","Mitocôndria","Ribossomo","Lisossomo","Complexo de Golgi"],["As plantas fazem fotossíntese principalmente nos:","cloroplastos","núcleos","vacúolos","centríolos"],["Que células do sangue transportam oxigênio?","Hemácias","Leucócitos","Plaquetas","Neurônios"],["O DNA fica principalmente no:","núcleo","citoplasma","ribossomo","plasmalema"]],
+"Física":[["Qual é a unidade de força no SI?","newton","joule","watt","pascal"],["Um carro percorre 150 km em 2 h. Sua velocidade média é:","75 km/h","300 km/h","50 km/h","152 km/h"],["A 2ª lei de Newton é expressa por:","F = m·a","E = m·c²","V = R·i","P = m/V"],["O som NÃO se propaga:","no vácuo","na água","no ar","no ferro"]],
+"Química":[["Qual é a fórmula da água?","H₂O","CO₂","O₂","NaCl"],["O símbolo do ouro é:","Au","Ag","Ou","O"],["Uma solução com pH 2 é:","ácida","básica","neutra","salina"],["O número atômico indica a quantidade de:","prótons","nêutrons","moléculas","ligações"]],
+"Inglês":[["Qual é o passado de “go”?","went","goed","gone","going"],["“Library” significa:","biblioteca","livraria","liberdade","laboratório"],["Complete: She ___ a doctor.","is","are","am","be"],["O plural de “child” é:","children","childs","childes","childrens"]],
+"Filosofia":[["A quem se atribui a frase “Só sei que nada sei”?","Sócrates","Aristóteles","Nietzsche","Kant"],["“Penso, logo existo” é de:","Descartes","Platão","Rousseau","Hume"],["A Alegoria da Caverna foi escrita por:","Platão","Sócrates","Epicuro","Tales"],["A ética estuda principalmente:","a moral e a conduta humana","os astros","os números","as rochas"]],
+"Sociologia":[["Qual autor formulou o conceito de “fato social”?","Émile Durkheim","Karl Marx","Max Weber","Auguste Comte"],["A luta de classes é central na obra de:","Marx","Durkheim","Comte","Spencer"],["O processo de aprender normas e valores da sociedade é a:","socialização","urbanização","globalização","industrialização"],["Julgar outra cultura a partir da própria é:","etnocentrismo","relativismo","alteridade","aculturação"]],
+"Artes":[["Quem pintou a “Mona Lisa”?","Leonardo da Vinci","Michelangelo","Van Gogh","Picasso"],["Quais são as cores primárias na pintura tradicional?","vermelho, amarelo e azul","verde, laranja e roxo","preto, branco e cinza","rosa, verde e azul"],["A Semana de Arte Moderna aconteceu em:","1922","1822","1945","1968"],["Quem pintou “Abaporu”?","Tarsila do Amaral","Anita Malfatti","Di Cavalcanti","Portinari"]],
+"Educação Física":[["Quantos jogadores de um time de vôlei ficam em quadra?","6","5","7","11"],["A capoeira surgiu no:","Brasil","Japão","México","Canadá"],["Antes do exercício, o aquecimento serve para:","preparar o corpo para o esforço","cansar os músculos","baixar a temperatura do corpo","substituir a hidratação"],["No basquete, um arremesso de trás da linha externa vale:","3 pontos","2 pontos","1 ponto","4 pontos"]]};
+// Fundamental I e Ensino Médio: pergunta|certa|erradas, questões separadas por ;
+const txt=o=>Object.fromEntries(Object.entries(o).map(([m,s])=>[m,s.split(';').map(q=>q.split('|'))]));
+const NIVEIS={"Fundamental I":txt({
+"Português":"Qual palavra é um substantivo?|casa|correr|bonito|ontem;Qual é o antônimo de “alto”?|baixo|grande|largo|forte;Quantas sílabas tem “boneca”?|3|2|4|6;Que sinal termina uma pergunta?|?|!|.|,",
+"Matemática":"Quanto é 7 × 8?|56|54|64|48;Quanto é 100 − 37?|63|73|67|57;A metade de 50 é:|25|20|30|100;Quantos lados tem um hexágono?|6|5|7|8",
+"História":"Quem chegou ao Brasil em 1500?|Cabral|Colombo|Dom Pedro I|Cabo Frio;Quem já vivia no Brasil em 1500?|povos indígenas|romanos|vikings|egípcios;As pirâmides de Gizé ficam no:|Egito|Peru|Japão|Brasil;Um século tem:|100 anos|10 anos|1000 anos|50 anos",
+"Geografia":"Qual é a capital do Brasil?|Brasília|Rio de Janeiro|São Paulo|Salvador;O Brasil fica em qual continente?|América|África|Europa|Ásia;O Sol nasce no:|leste|oeste|norte|sul;Um pedaço de terra cercado de água é uma:|ilha|montanha|planície|serra",
+"Biologia":"Qual animal é um mamífero?|baleia|tubarão|sapo|galinha;Que órgão bombeia o sangue?|coração|pulmão|fígado|rim;Na fotossíntese, as plantas liberam:|oxigênio|fumaça|gás hélio|petróleo;Com qual órgão respiramos?|pulmão|estômago|rim|baço",
+"Física":"O que puxa os objetos para o chão?|gravidade|atrito com o ar|luz|som;Que instrumento mede temperatura?|termômetro|balança|régua|bússola;O gelo derretendo vira:|líquido|gás|plasma|metal;O que o ímã atrai?|ferro|madeira|plástico|vidro",
+"Química":"A água ferve ao nível do mar a:|100 °C|0 °C|50 °C|200 °C;O gelo é água no estado:|sólido|líquido|gasoso|plasma;O sal de cozinha é principalmente:|cloreto de sódio|açúcar|cal|amido;Qual gás é essencial à respiração?|oxigênio|hélio|neônio|hidrogênio",
+"Inglês":"“Dog” significa:|cachorro|gato|pato|porta;Como se diz “vermelho”?|red|blue|green|black;“Good morning” significa:|bom dia|boa noite|boa tarde|até logo;O número “three” é:|3|2|13|30",
+"Filosofia":"A palavra “filosofia” significa:|amor à sabedoria|estudo da natureza|arte de falar|culto aos deuses;A filosofia ocidental surgiu na:|Grécia|China|Inglaterra|Rússia;Filosofar começa principalmente por:|questionar|decorar|obedecer|copiar;Qual destes foi um filósofo?|Aristóteles|Pelé|Santos Dumont|Mozart",
+"Sociologia":"A sociologia estuda:|a sociedade|as estrelas|as rochas|as células;Costuma ser o primeiro grupo social de uma pessoa:|a família|a empresa|o sindicato|o partido;Tratar alguém pior por ser diferente é:|discriminação|cooperação|solidariedade|cidadania;Votar faz parte da:|cidadania|fotossíntese|geometria|gramática",
+"Artes":"Misturando azul e amarelo obtemos:|verde|roxo|laranja|marrom;Qual é um instrumento de cordas?|violão|flauta|tambor|trompete;Uma obra em três dimensões é uma:|escultura|pintura|gravura|fotografia;O samba é um gênero:|musical|de pintura|de escultura|de arquitetura",
+"Educação Física":"Quantos jogadores um time de futebol põe em campo?|11|9|7|12;Qual esporte usa raquete?|tênis|futebol|judô|natação;A natação é praticada:|na água|na areia|no gelo|na grama;Durante o exercício é importante:|hidratar-se|prender a respiração|ignorar a dor|pular o descanso"}),
+"Fundamental II":P,
+"Ensino Médio":txt({
+"Português":"Em qual frase a crase está correta?|Fui à escola.|Comecei à estudar.|Andei à pé.|Entreguei à ele.;Em “Choveu muito ontem”, o sujeito é:|inexistente|oculto|indeterminado|simples;“Embora chovesse” é uma oração:|concessiva|causal|condicional|final;Qual está correta?|Houve muitos problemas.|Houveram muitos problemas.|Fazem dois anos.|Haviam várias pessoas.",
+"Matemática":"As raízes de x² − 5x + 6 = 0 são:|2 e 3|1 e 6|−2 e −3|5 e 6;log₂ 32 vale:|5|4|6|16;Quantos anagramas tem a palavra SOL?|6|3|9|12;sen 30° vale:|1/2|1|√2/2|√3/2",
+"História":"O Tratado de Tordesilhas é de:|1494|1500|1534|1453;A Era Vargas iniciou em:|1930|1937|1945|1964;A queda de Constantinopla foi em:|1453|1492|1789|476;A Conjuração Baiana ocorreu em:|1798|1789|1817|1824",
+"Geografia":"A camada da atmosfera onde vivemos é a:|troposfera|estratosfera|mesosfera|termosfera;Os Andes resultam do encontro da placa Sul-Americana com a de:|Nazca|África|Índia|Arábia;O êxodo rural é a migração:|do campo para a cidade|da cidade para o campo|entre países|entre cidades;Qual rio passa por Bagdá?|Tigre|Nilo|Jordão|Indo",
+"Biologia":"A divisão que forma gametas é a:|meiose|mitose|cissiparidade|brotamento;Aa × Aa: qual a chance de um filho aa?|25%|50%|75%|0%;A insulina é produzida no:|pâncreas|fígado|baço|rim;Qual base existe no RNA e não no DNA?|uracila|timina|adenina|guanina",
+"Física":"A energia cinética de 2 kg a 3 m/s é:|9 J|6 J|18 J|3 J;Resistência de 10 Ω sob 20 V: a corrente é:|2 A|0,5 A|200 A|30 A;A luz mudar de direção ao trocar de meio é:|refração|reflexão|difração|ressonância;Em queda livre com g = 10 m/s², após 3 s a velocidade é:|30 m/s|10 m/s|45 m/s|13 m/s",
+"Química":"Quantas partículas há em 1 mol?|6,02 × 10²³|3,14 × 10²³|6,02 × 10¹²|1,6 × 10⁻¹⁹;A ligação no NaCl é:|iônica|covalente|metálica|de hidrogênio;Oxidação é:|perda de elétrons|ganho de elétrons|ganho de prótons|perda de nêutrons;O CH₄ é o:|metano|etano|propano|metanol",
+"Inglês":"Complete: If I ___ rich, I would travel.|were|am|will be|have been;“Actually” significa:|na verdade|atualmente|antigamente|raramente;Complete: She has ___ here since 2020.|lived|live|living|lives;“Give up” significa:|desistir|doar|entregar-se ao sono|levantar",
+"Filosofia":"O imperativo categórico é de:|Kant|Hegel|Locke|Sartre;“A existência precede a essência” é de:|Sartre|Tomás de Aquino|Platão|Spinoza;A ideia de mente como “tábula rasa” é associada a:|Locke|Descartes|Leibniz|Platão;O utilitarismo busca:|o maior bem para o maior número|o dever acima de tudo|a fé acima da razão|a suspensão do juízo",
+"Sociologia":"“A ética protestante e o espírito do capitalismo” é de:|Weber|Marx|Durkheim|Comte;Mais-valia é:|valor produzido e não pago ao trabalhador|imposto sobre vendas|juro bancário|salário mínimo;“Modernidade líquida” é um conceito de:|Bauman|Bourdieu|Foucault|Weber;“Capital cultural” é um conceito de:|Bourdieu|Bauman|Spencer|Comte",
+"Artes":"“Guernica” é de:|Picasso|Dalí|Miró|Goya;O movimento de Salvador Dalí é o:|surrealismo|cubismo|impressionismo|barroco;Aleijadinho é um nome do:|barroco|modernismo|realismo|romantismo;“Impressão, nascer do sol” é de:|Monet|Manet|Renoir|Degas",
+"Educação Física":"A distância oficial da maratona é:|42,195 km|40 km|21,097 km|50 km;O principal combustível de um tiro de 100 m é:|fosfocreatina|gordura|proteína|vitamina;O líbero é uma posição do:|vôlei|basquete|tênis|judô;Os Jogos Olímpicos modernos começaram em:|1896|1900|1920|1888"})};
+const app=document.getElementById('app'),mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+let quantos=20,escolhidas=[],prova=[],nivel='Fundamental I';
+function inicio(){
+ app.innerHTML=`<h1>Monte sua prova</h1><p>Marque uma ou mais matérias e escolha quantas questões quer.</p>
+ <div class="grade">${Object.keys(P).map(m=>`<label><input type="checkbox" value="${m}" ${escolhidas.includes(m)?'checked':''}>${m}</label>`).join('')}</div>
+ <p><label>Ano escolar <select id="niv" style="font:inherit">${Object.keys(NIVEIS).map(n=>`<option ${n===nivel?'selected':''}>${n}</option>`).join('')}</select></label><label>Questões <select id="qtd" style="font:inherit">${[10,15,20].map(n=>`<option ${n===quantos?'selected':''}>${n}</option>`).join('')}</select></label></p>
+ <p>Cada questão vale meio ponto (10 questões = 5 pontos, 20 = 10). Acerto com ajuda vale a metade.</p>
+ <button class="leve" id="todas">Marcar todas</button><button id="ir">Começar prova</button><p id="aviso" role="alert"></p>`;
+ const cx=[...app.querySelectorAll('input')];
+ todas.onclick=()=>cx.forEach(c=>c.checked=true);
+ ir.onclick=()=>{nivel=niv.value;quantos=Number(qtd.value);escolhidas=cx.filter(c=>c.checked).map(c=>c.value);
+  if(!escolhidas.length)aviso.textContent='Marque pelo menos uma matéria para começar.';else preparar()};
+ scrollTo(0,0);
+}
+const esc=v=>String(v).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+async function preparar(){
+ let sample=null;
+ try{sample=window.claude&&await claude.use('sample')}catch(e){}
+ if(!sample)return comecar();
+ app.innerHTML=`<h1>Preparando ${quantos} questões novas...</h1><p>Pode levar um pouco.</p>`;scrollTo(0,0);
+ try{
+  const r=await sample.json(`Crie exatamente ${quantos} questões de múltipla escolha em português do Brasil, nível ${nivel}, divididas igualmente entre: ${escolhidas.join(', ')}. Varie os assuntos, sem repetir. Cada uma tem uma única resposta certa; confira os cálculos. Responda só com um array JSON: [{"m":"matéria exatamente como escrita acima","t":"pergunta","c":"resposta certa","e":["errada","errada","errada"]}]`,{cache:false});
+  const boas=r.filter(q=>q&&escolhidas.includes(q.m)&&q.t&&q.c!=null&&Array.isArray(q.e)&&q.e.length===3).slice(0,quantos).map(q=>({m:q.m,t:String(q.t),c:String(q.c),o:mix([q.c,...q.e].map(String))}));
+  if(boas.length<quantos)throw 0;
+  comecar(escolhidas.flatMap(m=>boas.filter(q=>q.m===m)));
+ }catch(e){
+  comecar();
+  app.insertAdjacentHTML('afterbegin','<p role="alert">Não consegui criar questões novas agora. Esta prova usa as questões fixas, que podem ser menos que o escolhido e de outros níveis.</p>');
+ }
+}
+function comecar(novas){
+ const bancos=escolhidas.map(m=>mix(NIVEIS[nivel][m]).map(([t,c,...e])=>({m,t,c,o:mix([c,...e])})));
+ const ordem=mix(bancos),sorteio=[];
+ for(let k=0;sorteio.length<Math.min(quantos,bancos.flat().length);k++)ordem.forEach(b=>{if(b[k]&&sorteio.length<quantos)sorteio.push(b[k])});
+ // mínimo de 10: completa com questões da mesma matéria em outros níveis
+ const outras=mix(escolhidas.flatMap(m=>Object.keys(NIVEIS).filter(n=>n!==nivel).flatMap(n=>NIVEIS[n][m].map(([t,c,...e])=>({m,t,c,o:mix([c,...e])})))));
+ while(sorteio.length<10&&outras.length)sorteio.push(outras.pop());
+ prova=escolhidas.flatMap(m=>sorteio.filter(q=>q.m===m));
+ if(novas)prova=novas;
+ const valor=.5,total=prova.length/2,fmt=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2});
+ let pontos=0,feitas=0,acertos=0,seq=0,ant='';
+ app.innerHTML=`<div id="placar" role="status"></div><h1>${nivel}</h1>`+prova.map((q,i)=>{const h=q.m!==ant?`<h2>${q.m}</h2>`:'';ant=q.m;
+  return h+`<fieldset id="f${i}"><legend>${i+1}. ${esc(q.t)}</legend>${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}">${esc(o)}</label>`).join('')}<button class="leve ajuda">Ajuda (vale metade)</button><p class="msg" role="status"></p><p class="res" role="status"></p></fieldset>`}).join('')
+  +'<div id="fim"></div><button class="leve" id="volta">Trocar matérias</button>';
+ const placar=document.getElementById('placar'),marca=()=>placar.innerHTML=`<span>⭐ ${fmt(pontos)} / ${total} pontos</span><span>🔥 ${seq} seguidas</span><progress max="${prova.length}" value="${feitas}" aria-label="Progresso"></progress>`;
+ marca();
+ prova.forEach((q,i)=>{
+  const f=document.getElementById('f'+i),rs=[...f.querySelectorAll('input')],aj=f.querySelector('.ajuda'),msg=f.querySelector('.msg');
+  let usou=false;
+  aj.onclick=async()=>{
+   aj.disabled=true;usou=true;msg.textContent='Preparando a explicação...';
+   try{
+    const sample=await claude.use('sample');
+    if(!sample)throw 0;
+    await sample(`Você ajuda um aluno do ${nivel} em ${q.m}. Explique em português simples, em poucos passos e sem Markdown, como resolver a questão, mostrando os cálculos quando houver. Não diga qual alternativa marcar; deixe o último passo para o aluno.\nQuestão: ${q.t}\nAlternativas: ${q.o.join(' / ')}`,{onText:({text})=>msg.textContent=text});
+   }catch(e){
+    if(rs[0].disabled)return;
+    mix(rs.filter((r,k)=>q.o[k]!==q.c)).slice(0,2).forEach(r=>{r.disabled=true;r.checked=false;r.parentNode.style.opacity=.35});
+    msg.textContent='A explicação não está disponível agora, então tirei duas alternativas erradas.';
+   }
+  };
+  rs.forEach((r,j)=>r.onchange=()=>{
+   const ok=q.o[j]===q.c,ganho=ok?valor*(usou?.5:1):0;
+   pontos+=ganho;feitas++;acertos+=ok;seq=ok?seq+1:0;aj.disabled=true;
+   rs.forEach((x,k)=>{x.disabled=true;if(q.o[k]===q.c)x.parentNode.classList.add('certa')});
+   if(!ok)r.parentNode.classList.add('errada');
+   f.querySelector('.res').textContent=ok?`Muito bem! +${fmt(ganho)} ponto`:`Quase! A resposta certa é: ${q.c}`;
+   marca();
+   if(feitas===prova.length){
+    somar(pontos);
+    document.getElementById('fim').innerHTML=`<h2>Você ganhou ${fmt(pontos)} de ${total} pontos</h2><p>${acertos} de ${prova.length} acertos</p><button id="denovo">Refazer prova</button>`;
+    document.getElementById('denovo').onclick=preparar;
+   }
+  });
+ });
+ document.getElementById('volta').onclick=inicio;scrollTo(0,0);
+}
+inicio();
+</script>
+<button id="av" aria-label="Abrir meu perfil" aria-expanded="false">👤</button>
+<section id="perfil" hidden>
+<h2>Minha semana</h2>
+<p><img id="pf" alt="Sua foto" width="72" height="72" style="border-radius:50%;object-fit:cover" hidden></p>
+<p><input id="pn" maxlength="20" placeholder="Seu apelido" aria-label="Apelido" style="appearance:auto;width:auto;height:auto;border-radius:.3rem;padding:.5rem;font:inherit"></p>
+<p><label>Foto (fica só neste aparelho) <input id="pi" type="file" accept="image/*" style="appearance:auto;width:auto;height:auto;border:0;border-radius:0;box-shadow:none;background:none"></label></p>
+<button id="ps">Salvar perfil</button><button id="ap" class="leve">Apagar conta</button>
+<p id="pt" role="status"></p>
+<h2>Evento da semana</h2>
+<p>Compartilhe o site com um amigo e ganhe 2 pontos, uma vez por semana.</p>
+<button id="sh">Compartilhar e ganhar</button><p id="shm" role="status" style="overflow-wrap:anywhere"></p>
+<h2>Ranking da semana</h2><p id="rm"></p><ol id="rk"></ol>
+</section>
+<script>
+const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){pt.textContent='Não consegui salvar neste aparelho.'}};
+const semana=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toLocaleDateString('sv')};
+let perfis=ler('perfis',{}),atual=ler('atual',''),online=null,meuDoc=null,remoto=[],foto='';
+const meu=()=>{const p=perfis[atual];return p&&p.semana===semana()?p.pontos:0};
+av.onclick=()=>{perfil.hidden=!perfil.hidden;av.setAttribute('aria-expanded',!perfil.hidden)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){perfil.hidden=true;av.setAttribute('aria-expanded',false)}});
+function mostrar(){
+ const p=perfis[atual];
+ if(p?.foto){const i=new Image();i.src=p.foto;i.alt='';av.replaceChildren(i)}else av.textContent=atual?atual[0].toUpperCase():'👤';pn.value=atual;pf.hidden=!p?.foto;if(p?.foto)pf.src=p.foto;
+ pt.textContent=atual?`${atual}: ${meu().toLocaleString('pt-BR')} pontos nesta semana`:'Salve um apelido para somar pontos.';
+ const lista=online?remoto:Object.entries(perfis).map(([nome,v])=>({nome,...v}));
+ rm.textContent=online?'Ranking online: apelidos e pontos de quem usa este site.':'Ranking deste aparelho.';
+ rk.textContent='';
+ lista.filter(x=>x.semana===semana()).sort((a,b)=>b.pontos-a.pontos).slice(0,20).forEach(x=>{
+  const li=document.createElement('li');li.textContent=`${String(x.nome).slice(0,20)}: ${Number(x.pontos).toLocaleString('pt-BR')} pontos`;rk.append(li)});
+}
+async function enviar(){
+ if(!meuDoc||!atual)return;
+ try{await meuDoc.set({nome:atual,semana:semana(),pontos:meu()})}catch(e){rm.textContent='Não consegui enviar ao ranking online.'}
+}
+function somar(v){
+ if(!atual){pt.textContent='Salve um apelido para guardar os pontos das próximas provas.';return}
+ perfis[atual]={...perfis[atual],semana:semana(),pontos:Math.round((meu()+v)*100)/100};
+ gravar('perfis',perfis);mostrar();enviar();
+}
+pi.onchange=()=>{const a=pi.files[0];if(!a)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const l=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-l)/2,(i.height-l)/2,l,l,0,0,96,96);foto=c.toDataURL('image/jpeg',.8);pf.src=foto;pf.hidden=false};i.src=URL.createObjectURL(a)};
+ps.onclick=()=>{const n=pn.value.trim();if(!n){pt.textContent='Escreva um apelido.';return}
+ atual=n;perfis[n]={semana:semana(),pontos:0,...perfis[n],...(foto&&{foto})};foto='';pi.value='';gravar('perfis',perfis);gravar('atual',atual);mostrar();enviar()};
+let confirma=false;
+ap.onclick=async()=>{
+ if(!atual){pt.textContent='Não há conta para apagar.';return}
+ if(!confirma){confirma=true;ap.textContent='Confirmar: apagar tudo';pt.textContent='Seu apelido, sua foto e seus pontos serão apagados.';
+  setTimeout(()=>{confirma=false;ap.textContent='Apagar conta'},6000);return}
+ confirma=false;ap.textContent='Apagar conta';
+ try{if(meuDoc)await meuDoc.delete()}catch(e){pt.textContent='Não consegui apagar do ranking online. Tente de novo.';return}
+ delete perfis[atual];atual='';foto='';pi.value='';gravar('perfis',perfis);gravar('atual','');mostrar();
+ pt.textContent='Conta apagada.';
+};
+sh.onclick=async()=>{
+ if(!atual){shm.textContent='Salve um apelido primeiro.';return}
+ const url=window.claude?'https://claude.ai/artifact/9ttyRVxhED4kYaStTZDg8j':location.href;
+ let copiado=false;
+ try{
+  if(navigator.share)await navigator.share({title:'Monte sua prova',url});
+  else{await navigator.clipboard.writeText(url);copiado=true}
+ }catch(e){
+  if(e.name==='AbortError')return;
+  try{await navigator.clipboard.writeText(url);copiado=true}catch(x){shm.textContent='Copie o link e envie: '+url;return}
+ }
+ const aviso=copiado?'Link copiado. Envie para um amigo. ':'';
+ if(perfis[atual]?.bonus===semana()){shm.textContent=aviso+'O bônus desta semana já foi recebido.';return}
+ somar(2);perfis[atual].bonus=semana();gravar('perfis',perfis);
+ shm.textContent=aviso+'Você ganhou 2 pontos!';
+};
+mostrar();
+(async()=>{
+ if(!window.claude)return;
+ const db=await claude.use('db'),user=await claude.use('user');
+ if(!db||!user)return;
+ meuDoc=db.doc('rank/'+await user.id());
+ db.collection('rank').onSnapshot(q=>{online=true;remoto=q.docs.map(d=>d.data());mostrar()});
+})();
+</script>
+<footer style="text-align:center;padding:1rem;border-top:1px solid var(--line)">Feito por Samuel Bazilio</footer>
+</body>
+</html>
